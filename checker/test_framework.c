@@ -93,10 +93,10 @@
             if (strstr(source_file, "prime") != NULL) {
                 // 包含数学函数的程序需要链接数学库
                 snprintf(compile_cmd, sizeof(compile_cmd), 
-                        "cd ../exercises/%s && gcc -Wall -Wextra -std=c11 -o %s %s.c -lm 2>&1", executable, executable, executable);
+                        "cd ../exercises/%s && gcc -Wall -Wextra -o %s %s.c -lm 2>&1", executable, executable, executable);
             } else {
                 snprintf(compile_cmd, sizeof(compile_cmd), 
-                        "cd ../exercises/%s && gcc -Wall -Wextra -std=c11 -o %s %s.c 2>&1", executable, executable, executable);
+                        "cd ../exercises/%s && gcc -Wall -Wextra -o %s %s.c 2>&1", executable, executable, executable);
             }
             
             // 编译程序
@@ -122,7 +122,7 @@
      // 运行程序
      switch (is_make) {
         case 2: {
-            snprintf(run_cmd, sizeof(run_cmd), "bash ./test_%s.sh", executable);
+            snprintf(run_cmd, sizeof(run_cmd), "../exercise/20_mybash/bin/mybash ./test_%s.sh", executable);
             fp = popen(run_cmd, "r");
             if (fp == NULL) {
                 strncpy(output, "无法执行程序", output_size - 1);

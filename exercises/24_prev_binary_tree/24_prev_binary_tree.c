@@ -3,6 +3,9 @@
 #include <stdio.h>
 #include <limits.h>
 
+// TODO: 在simple_tree.c中添加你的代码
+// I AM NOT DONE
+
 int main(int argc, char* argv[]) {
     int level_order1[] = {1, 2, 3, INT_MIN, INT_MIN, 4, 5};
     TreeNode* root = build_tree_by_level(level_order1, sizeof(level_order1) / sizeof(level_order1[0]));
