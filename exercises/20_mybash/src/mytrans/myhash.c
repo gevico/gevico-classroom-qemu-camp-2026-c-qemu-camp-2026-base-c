@@ -57,7 +57,31 @@ int hash_table_insert(HashTable *table, const char *key, const char *value) {
   HashNode *node = table->buckets[hash];
 
     // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    HashNode *new_node = (HashNode*)malloc(sizeof(HashNode));
+    char *new_key = (char*)malloc(sizeof(char)*(strlen(key)+1));
+    strncpy(new_key, key, strlen(key)+1);
+    char *new_value = (char*)malloc(sizeof(char)*(strlen(value)+1));
+    strncpy(new_value, value, strlen(value)+1);
+    new_node->next = NULL;
+    new_node->key = new_key;
+    new_node->value = new_value;
+
+    if (node == NULL){
+        table->buckets[hash] = new_node;
+        return 1;
+    }
+
+    // hash crash
+    if ( node->next == NULL ){
+        node->next = new_node;
+        return 1;
+    }else{
+      while(node->next != NULL){
+        node = node->next;
+      }
+      node->next = new_node;
+      return 1;
+    }
 
   return 1;
 }
@@ -71,7 +95,16 @@ const char *hash_table_lookup(HashTable *table, const char *key) {
   HashNode *node = table->buckets[hash];
 
     // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if ( node == NULL ){
+        return NULL;
+    }
+
+    while( node != NULL ){
+        if (strcmp(node->key, key) == 0){
+            return node->value;
+        }
+        node=node->next;
+    }
 
   return NULL; // 未找到
 }

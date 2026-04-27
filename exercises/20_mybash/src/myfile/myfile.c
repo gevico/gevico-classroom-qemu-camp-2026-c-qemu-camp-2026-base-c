@@ -39,8 +39,16 @@ int __cmd_myfile(const char* filename) {
     printf("filepath: %s\n", filepath);
 
     // TODO: 在这里添加你的代码
-    // I AM NOT DONE
-
+    fd = open(filepath, O_RDONLY);
+    if ( fd == -1 ){
+        perror("open");
+        return 1;
+    }
+    int size = read(fd, &ehdr, sizeof(ehdr));
+    if (size != sizeof(ehdr)){
+        perror("read elf");
+        return 1;
+    }
     print_elf_type(ehdr.e_type);
     close(fd);
     return 0;

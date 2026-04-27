@@ -27,7 +27,42 @@ void add_word(WordCount **hash_table, const char *word) {
   WordCount *entry = hash_table[index];
 
     // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+
+    // 桶为空
+    if ( entry == NULL ){
+        WordCount *w = (WordCount*)malloc(sizeof(WordCount));
+        strncpy(w->word, word, MAX_WORD_LEN-1);
+        w->word[MAX_WORD_LEN-1] = '\0';
+        w->next = NULL;
+        w->count=1;
+        hash_table[index]=w;
+        return;
+    }
+
+    // 桶非空，检查头节点
+    if ( strcmp(entry->word, word) == 0 ){
+        entry->count++;
+        return;
+    }
+
+    // 遍历后续节点
+    while( entry->next != NULL ){
+        // hash crash
+        if ( strcmp(entry->next->word, word) == 0 ){
+            entry->next->count++;
+            return;
+        }else{
+            entry=entry->next;
+        }
+    }
+    // 单词不存在添加到末尾
+    WordCount *w = (WordCount*)malloc(sizeof(WordCount));
+    strncpy(w->word, word, MAX_WORD_LEN-1);
+    w->word[MAX_WORD_LEN-1] = '\0';
+    printf("%s\n", w->word);
+    w->next = NULL;
+    w->count=1;
+    entry->next = w;
 }
 
 // 打印单词统计结果
@@ -36,7 +71,13 @@ void print_word_counts(WordCount **hash_table) {
   printf("======================\n");
 
     // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    for (int i=0; i<HASH_SIZE; i++){
+        WordCount *cur = hash_table[i];
+        while( cur !=NULL ){
+            printf("%-21s%d\n",cur->word, cur->count);
+            cur=cur->next;
+        }
+    }
 }
 
 // 释放哈希表内存

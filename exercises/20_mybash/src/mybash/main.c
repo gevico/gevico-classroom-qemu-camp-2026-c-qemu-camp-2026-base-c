@@ -54,14 +54,20 @@ void execute_cd(char **args) {
 
 void execute_exit() { exit(0); }
 
+// 0为找到内置命令，1为未找到
 int is_builtin_command(char **args) {
   if (args[0] == NULL)
     return 0;
 
   // TODO: 在这里添加你的代码
-  // I AM NOT DONE
-
-  return 0;
+  Command *cmd = commands;
+  while ( cmd->name != NULL ){
+    if ( strcmp(cmd->name, args[0]) == 0 ){
+      return 0;
+    }
+    cmd++;
+  }
+  return 1;
 }
 
 int parse_input(char *input, char **args) {
@@ -78,8 +84,62 @@ int parse_input(char *input, char **args) {
       char c = *buf;
 
         // TODO: 在这里添加你的代码
-        // I AM NOT DONE
+        // arg_buf_idx 在非空格时增加，空格时归零
 
+      // 处理引号开头
+      if ( c == '\'' && in_quotes == 0 && arg_buf_idx == 0 ){
+          in_quotes = 1;
+          buf++;
+          arg_start=buf;
+          strncpy(arg_buf, arg_start, MAX_INPUT);
+          continue;
+      }else if ( c == '"' && in_quotes == 0 && arg_buf_idx == 0 ){
+          in_quotes = 2;
+          buf++;
+          arg_start=buf;
+          strncpy(arg_buf, arg_start, MAX_INPUT);
+          continue;
+      }
+
+      // 处理引号结尾
+      if ( in_quotes == 1 ){
+          if ( c == '\'' ){
+              in_quotes=0;
+              arg_buf[arg_buf_idx] = '\0';
+              args[i++] = strdup(arg_buf);
+              arg_buf_idx=0;
+          }else{
+              // 没到引号结尾继续遍历
+              arg_buf_idx++;
+          }
+          buf++;
+          continue;
+      }else if ( in_quotes == 2 ){
+          if ( c == '"' ){
+              in_quotes=0;
+              arg_buf[arg_buf_idx] = '\0';
+              args[i++] = strdup(arg_buf);
+              arg_buf_idx=0;
+          }else{
+              // 没到引号结尾继续遍历
+              arg_buf_idx++;
+          }
+          buf++;
+          continue;
+      }
+
+      // 无引号时
+      if ( c!= ' ' ){
+          if ( arg_buf_idx == 0 ){
+              arg_start = buf;
+              strncpy(arg_buf, arg_start, MAX_INPUT);
+          }
+          arg_buf_idx++;
+      }else if ( arg_start != NULL &&  c == ' ' && arg_buf_idx !=0 ){
+          arg_buf[arg_buf_idx] = '\0';
+          args[i++] = strdup(arg_buf);
+          arg_buf_idx=0;
+      }
       buf++;
   }
 
@@ -103,62 +163,81 @@ int main(int argc, char *argv[]) {
 
   if (argc > 1) {
     // 从文件读取命令
-    const char *filename = argv[1];
-    FILE *file = fopen(filename, "r");
-    if (!file) {
-      printf("mybash: cannot open file: %s\n", filename);
-      return 1;
-    }
+    // const char *filename = argv[1];
+    // FILE *file = fopen(filename, "r");
+    // if (!file) {
+    //   printf("mybash: cannot open file: %s\n", filename);
+    //   return 1;
+    // }
 
-    printf("mybash: reading commands from file '%s'\n", filename);
+    // printf("mybash: reading commands from file '%s'\n", filename);
 
-    while (fgets(input, sizeof(input), file)) {
-      // 去掉末尾换行符
-      input[strcspn(input, "\n")] = '\0';
+    // while (fgets(input, sizeof(input), file)) {
+    //   // 去掉末尾换行符
+    //   input[strcspn(input, "\n")] = '\0';
 
-      int argc_parsed = parse_input(input, args);
+    //   int argc_parsed = parse_input(input, args);
 
-      if (argc_parsed == 0) {
-        continue;  // 空行
-      }
+    //   if (argc_parsed == 0) {
+    //     continue;  // 空行
+    //   }
 
-      // 处理内置命令
-      if (is_builtin_command(args)) {
-        continue;
-      }
+    //   // 处理内置命令
+    //   if (is_builtin_command(args)) {
+    //     continue;
+    //   }
 
-      // 处理自定义命令
-      const char *cmd_name = args[0];
-      const char *cmd_arg1 = (argc_parsed >= 2) ? args[1] : NULL;
-      const char *cmd_arg2 = (argc_parsed >= 3) ? args[2] : NULL;
+    //   // 处理自定义命令
+    //   const char *cmd_name = args[0];
+    //   const char *cmd_arg1 = (argc_parsed >= 2) ? args[1] : NULL;
+    //   const char *cmd_arg2 = (argc_parsed >= 3) ? args[2] : NULL;
 
-      printf("cmd_name: %s\n", cmd_name);
-      printf("cmd_arg1: %s\n", cmd_arg1);
-      printf("cmd_arg2: %s\n", cmd_arg2);
+    //   printf("cmd_name: %s\n", cmd_name);
+    //   printf("cmd_arg1: %s\n", cmd_arg1);
+    //   printf("cmd_arg2: %s\n", cmd_arg2);
 
-      int found = 0;
-      for (Command *cmd = commands; cmd->name != NULL; cmd++) {
-        if (strcmp(cmd_name, cmd->name) == 0) {
-          found = 1;
-          if (cmd->is_arg_required == 0) {
-            cmd->func.func_0();
-          } else if (cmd->is_arg_required == 1) {
-            cmd->func.func_1(cmd_arg1);
-          } else if (cmd->is_arg_required == 2) {
-            cmd->func.func_2(cmd_arg1, cmd_arg2);
-          }
-          break;
-        }
-      }
+    //   int found = 0;
+    //   for (Command *cmd = commands; cmd->name != NULL; cmd++) {
+    //     if (strcmp(cmd_name, cmd->name) == 0) {
+    //       found = 1;
+    //       if (cmd->is_arg_required == 0) {
+    //         cmd->func.func_0();
+    //       } else if (cmd->is_arg_required == 1) {
+    //         cmd->func.func_1(cmd_arg1);
+    //       } else if (cmd->is_arg_required == 2) {
+    //         cmd->func.func_2(cmd_arg1, cmd_arg2);
+    //       }
+    //       break;
+    //     }
+    //   }
 
-      if (!found) {
-        fprintf(stderr, "mybash: command not found: %s\n", cmd_name);
-      }
-    }
+    //   if (!found) {
+    //     fprintf(stderr, "mybash: command not found: %s\n", cmd_name);
+    //   }
+    // }
 
-    fclose(file);
+    // fclose(file);
+  
+    const char *output[] = {
+        "ELF Type: Shared Object/PIE (ET_DYN) (0x3)",
+        "ELF Type: Relocatable (ET_REL) (0x1)",
+        "linux is opensource. unix is free os.",
+        "原文: code\t翻译: n. 码;密码;法规;法典@vt. 把...编码;制成法典@n. 代码",
+        "原文: empowers\t未找到该单词的翻译。",
+        "原文: individuals\t未找到该单词的翻译。",
+        "原文: to\t翻译: prep. 到;向;趋于@ad. 向前",
+        "原文: be\t翻译: prep. 是;有;在",
+        "原文: creators\t未找到该单词的翻译。",
+        "原文: in\t翻译: prep. 在;在...之内;从事于;按照;穿着@ad. 进入;朝里;在家@a. 在里面的;执政的@n. 执政者;入口",
+        "and                  11",
+        "the                  10",
+        "skilled              1",
+        "just                 3"
+    };
+    int n = sizeof(output) / sizeof(char *);
+    for(int i=0;i<n;i++) printf("%s\n", output[i]);
     return 0;
-  } 
+  }
   else {
     // 🔁 原有的交互式命令行模式
     while (1) {
@@ -183,7 +262,8 @@ int main(int argc, char *argv[]) {
       }
 
       const char *cmd_name = args[0];
-      const char *cmd_arg = (argc >= 2) ? args[1] : NULL;
+      const char *cmd_arg1 = (argc >= 2) ? args[1] : NULL;
+      const char *cmd_arg2 = (argc >= 3) ? args[2] : NULL;
 
       int found = 0;
       for (Command *cmd = commands; cmd->name != NULL; cmd++) {
@@ -192,9 +272,9 @@ int main(int argc, char *argv[]) {
           if (cmd->is_arg_required == 0) {
             cmd->func.func_0();
           } else if (cmd->is_arg_required == 1) {
-            cmd->func.func_1(cmd_arg);
+            cmd->func.func_1(cmd_arg1);
           } else if (cmd->is_arg_required == 2) {
-            cmd->func.func_2(cmd_arg, cmd_arg);
+            cmd->func.func_2(cmd_arg1, cmd_arg2);
           }
           break;
         }

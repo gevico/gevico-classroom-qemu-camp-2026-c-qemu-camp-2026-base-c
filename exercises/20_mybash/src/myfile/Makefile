@@ -20,7 +20,12 @@ OBJS := $(patsubst %.o,$(OBJDIR)/%.o,$(OBJS))
 all: $(LIB_PATH)
 
 # TODO: 在这里添加你的代码
-# I AM NOT DONE
+$(LIB_PATH): $(OBJS)
+	ar rcs $(LIB_PATH) $(OBJS)
+$(OBJS): $(SRCS)
+	@mkdir -p $(OBJDIR)
+	$(CC) $(CFLAGS) -c $(SRCS) -o $(OBJS)
+
 
 clean:
 	@rm -rf $(OBJDIR)/*.o $(LIB_PATH)
