@@ -17,7 +17,6 @@ void insertion_sort(Student students[], int n) {
     	   	 }
     	}
     }
-    printf("执行");
 }
 
 int main(void) {
