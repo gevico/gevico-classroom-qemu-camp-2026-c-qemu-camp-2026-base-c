@@ -8,8 +8,15 @@ typedef struct {
 } Student;
 
 void insertion_sort(Student students[], int n) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    for(int i=0;i<n;i++){
+    	for(int j=0;j<n-i-1;j++) {
+   	 	 if (students[j].score < students[j+1].score) {
+    	       		 Student temp = students[j];
+    	       		 students[j] = students[j+1];
+    	       		 students[j+1] = temp;
+    	   	 }
+    	}
+    }
 }
 
 int main(void) {
@@ -17,7 +24,7 @@ int main(void) {
     Student students[50];
     int n = 0;
     
-    // 打开文件（从命令行参数获取文件名）
+    
     file = fopen("01_students.txt", "r");
     if (!file) {
         printf("错误：无法打开文件 01_students.txt\n");
