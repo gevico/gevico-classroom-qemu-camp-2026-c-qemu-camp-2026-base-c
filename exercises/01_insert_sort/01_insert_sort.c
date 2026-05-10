@@ -8,8 +8,17 @@ typedef struct {
 } Student;
 
 void insertion_sort(Student students[], int n) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    for (int i = 1; i < n; i++) {
+        Student key = students[i];  // 当前待插入的元素
+        int j = i - 1;
+        
+        // 将比key大的元素向后移动一位
+        while (j >= 0 && students[j].score > key.score) {
+            students[j + 1] = students[j];
+            j = j - 1;
+        }
+        students[j + 1] = key;  // 插入key到合适位置
+    }
 }
 
 int main(void) {
