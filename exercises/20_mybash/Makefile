@@ -1,36 +1,20 @@
-# =============================================
-# 主 Makefile
-# 功能：
-#   - mybash：生成二进制，放到 bin/
-#   - 其他模块（mysed, myfile, mywc, mytrans）：生成静态库 .a，放到 obj/xxx/，.o 放到 obj/xxx/（或 out/，但建议统一）
-#   - 所有子模块 Makefile 应支持 OBJDIR 和 BINDIR 参数
-# =============================================
+CC = gcc
+CFLAGS = -Wall -Wextra -std=c11 -Iinclude
 
-PWD := $(shell pwd)
+TARGET = 20_mybash
+OBJS = obj/mybash/main.o obj/myfile/myfile.o obj/mysed/mysed.o \
+	obj/mywc/mywc.o obj/mytrans/mytrans.o obj/mytrans/myhash.o
 
-# 所有子模块目录（静态库：生成 .a）
-SUBDIRS := \
-	mysed \
-	myfile \
-	mywc \
-	mytrans
+all: $(TARGET)
 
-# 默认目标：构建 mybash（依赖其他库）
-all: mybash
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $^
 
-# 通用规则：构建每个子模块（静态库）
-$(SUBDIRS):
-    # TODO: 在这里添加你的代码
-    # I AM NOT DONE
+obj/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
 
-# 构建 mybash（可执行文件，依赖上面的库）
-mybash: $(SUBDIRS)
-	# TODO: 在这里添加你的代码
-    # I AM NOT DONE
-
-# 清理所有生成的文件
 clean:
-    # TODO: 在这里添加你的代码
-    # I AM NOT DONE
+	rm -rf obj $(TARGET)
 
-.PHONY: all $(SUBDIRS) mybash clean
+.PHONY: all clean

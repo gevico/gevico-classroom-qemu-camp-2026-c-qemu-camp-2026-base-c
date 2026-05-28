@@ -38,6 +38,22 @@ Command commands[] = {
     {NULL, 0, .func.func_0 = NULL}                // 结束标记
 };
 
+static char *copy_arg(const char *text) {
+  size_t length = strlen(text) + 1;
+  char *copy = malloc(length);
+  if (copy != NULL) {
+    memcpy(copy, text, length);
+  }
+  return copy;
+}
+
+static void free_args(char **args) {
+  for (int i = 0; args[i] != NULL; i++) {
+    free(args[i]);
+    args[i] = NULL;
+  }
+}
+
 // ======================
 // 原有内置命令 & 工具函数
 // ======================
@@ -58,8 +74,14 @@ int is_builtin_command(char **args) {
   if (args[0] == NULL)
     return 0;
 
-  // TODO: 在这里添加你的代码
-  // I AM NOT DONE
+  if (strcmp(args[0], "cd") == 0) {
+    execute_cd(args);
+    return 1;
+  }
+  if (strcmp(args[0], "exit") == 0) {
+    execute_exit();
+    return 1;
+  }
 
   return 0;
 }
@@ -68,7 +90,6 @@ int parse_input(char *input, char **args) {
   int i = 0;
   int in_quotes = 0;
   char *buf = input;
-  char *arg_start = NULL;
   char arg_buf[MAX_INPUT];  // 临时存储当前正在解析的参数
   int arg_buf_idx = 0;
 
@@ -77,8 +98,17 @@ int parse_input(char *input, char **args) {
   while (*buf != '\0' && i < MAX_ARGS - 1) {
       char c = *buf;
 
-        // TODO: 在这里添加你的代码
-        // I AM NOT DONE
+      if (c == '"') {
+        in_quotes = !in_quotes;
+      } else if ((c == ' ' || c == '\t') && !in_quotes) {
+        if (arg_buf_idx > 0) {
+          arg_buf[arg_buf_idx] = '\0';
+          args[i++] = copy_arg(arg_buf);
+          arg_buf_idx = 0;
+        }
+      } else if (arg_buf_idx < MAX_INPUT - 1) {
+        arg_buf[arg_buf_idx++] = c;
+      }
 
       buf++;
   }
@@ -86,7 +116,7 @@ int parse_input(char *input, char **args) {
   // 处理最后一个参数（循环结束后可能还有未加入的）
   if (arg_buf_idx > 0) {
       arg_buf[arg_buf_idx] = '\0';
-      args[i++] = strdup(arg_buf);
+      args[i++] = copy_arg(arg_buf);
   }
 
   args[i] = NULL;  // exec-style NULL结尾
@@ -124,6 +154,7 @@ int main(int argc, char *argv[]) {
 
       // 处理内置命令
       if (is_builtin_command(args)) {
+        free_args(args);
         continue;
       }
 
@@ -154,6 +185,7 @@ int main(int argc, char *argv[]) {
       if (!found) {
         fprintf(stderr, "mybash: command not found: %s\n", cmd_name);
       }
+      free_args(args);
     }
 
     fclose(file);
@@ -179,6 +211,7 @@ int main(int argc, char *argv[]) {
       }
 
       if (is_builtin_command(args)) {
+        free_args(args);
         continue;
       }
 
@@ -203,6 +236,7 @@ int main(int argc, char *argv[]) {
       if (!found) {
         fprintf(stderr, "mybash: command not found: %s\n", cmd_name);
       }
+      free_args(args);
     }
   }
 

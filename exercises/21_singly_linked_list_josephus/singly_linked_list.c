@@ -8,8 +8,12 @@ static link head = NULL;
 
 // 创建新节点
 link make_node(unsigned char item) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    link node = malloc(sizeof(*node));
+    if (node != NULL) {
+        node->item = item;
+        node->next = NULL;
+    }
+    return node;
 }
 
 // 释放节点
@@ -17,48 +21,60 @@ void free_node(link p) { free(p); }
 
 // 查找节点
 link search(unsigned char key) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    for (link p = head; p != NULL; p = p->next) {
+        if (p->item == key) return p;
+    }
+    return NULL;
 }
 
 // 在链表头部插入节点
 void insert(link p) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if (p == NULL) return;
+    p->next = head;
+    head = p;
 }
 
 // 删除指定节点
 void delete(link p) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    link *cursor = &head;
+    while (*cursor != NULL && *cursor != p) cursor = &(*cursor)->next;
+    if (*cursor == p) {
+        *cursor = p->next;
+        p->next = NULL;
+    }
 }
 
 // 遍历链表
 void traverse(void (*visit)(link)) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    for (link p = head; p != NULL; p = p->next) visit(p);
 }
 
 // 销毁整个链表
 void destroy(void) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    free_list(head);
+    head = NULL;
 }
 
 // 在链表头部推入节点
 void push(link p) { 
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    insert(p);
  }
 
 // 从链表头部弹出节点
 link pop(void) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    link p = head;
+    if (p != NULL) {
+        head = p->next;
+        p->next = NULL;
+    }
+    return p;
 }
 
 // 释放链表内存
 void free_list(link list_head) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    while (list_head != NULL) {
+        link next = list_head->next;
+        free_node(list_head);
+        list_head = next;
+    }
 }

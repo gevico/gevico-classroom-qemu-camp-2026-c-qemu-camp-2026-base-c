@@ -56,12 +56,27 @@ int main(void)
 int shell_parse(char *buf, char *argv[])
 {
     int argc = 0;
-    int state = 0;
-    // TODO: 在这里添加你的代码，完成命令行解析
-    // 功能：将输入字符串buf按空格分割成多个参数，存入argv数组
-    // 返回：参数个数argc
-    // 提示：使用状态机的方式处理，注意处理字符串结束符
-    // I AM NOT DONE
+    int in_arg = 0;
+
+    for (char *p = buf; ; p++) {
+        int reached_end = (*p == '\0');
+        int separator = (*p == ' ' || *p == '\t' || *p == '\0');
+
+        if (!separator && !in_arg) {
+            if (argc < MAX_ARGS) {
+                argv[argc++] = p;
+            }
+            in_arg = 1;
+        } else if (separator && in_arg) {
+            *p = '\0';
+            in_arg = 0;
+        }
+
+        if (reached_end) {
+            break;
+        }
+    }
+    argv[argc] = NULL;
     return argc;
 }
 

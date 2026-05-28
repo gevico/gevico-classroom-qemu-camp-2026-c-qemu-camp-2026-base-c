@@ -10,13 +10,23 @@
  */
 
 int parse_url(const char* url) {
-    int err = 0;
+    const char *query = strchr(url, '?');
+    char buffer[512];
 
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if (query == NULL || strlen(query + 1) >= sizeof(buffer)) {
+        return -1;
+    }
+    strcpy(buffer, query + 1);
 
-exit:
-    return err;
+    for (char *pair = strtok(buffer, "&"); pair != NULL; pair = strtok(NULL, "&")) {
+        char *equals = strchr(pair, '=');
+        if (equals == NULL) {
+            continue;
+        }
+        *equals = '\0';
+        printf("key = %s, value = %s\n", pair, equals + 1);
+    }
+    return 0;
 }
 
 int main() {

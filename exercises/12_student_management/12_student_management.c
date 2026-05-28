@@ -15,12 +15,21 @@ int main() {
         return 1;
     }
     
-    Student *students[3];
+    Student *students[3] = {NULL, NULL, NULL};
     
     for (int i = 0; i < 3; i++) 
     {
-	    // TODO: 在这里添加你的代码
-        // I AM NOT DONE
+        students[i] = malloc(sizeof(*students[i]));
+        if (students[i] == NULL ||
+            fscanf(file, "%19s %49s %d", students[i]->id,
+                   students[i]->name, &students[i]->age) != 3) {
+            printf("读取学生信息失败\n");
+            for (int j = 0; j <= i; j++) {
+                free(students[j]);
+            }
+            fclose(file);
+            return 1;
+        }
     }
     fclose(file);
     

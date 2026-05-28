@@ -14,9 +14,22 @@ typedef struct {
 Student students[MAX_STUDENTS];
 int n;
 
+int binary(int left, int right, const char *target_name) {
+    if(left > right) {
+        return -1;
+    }
+    int mid = left + (right - left) / 2;
+    if(strcmp(students[mid].name, target_name) == 0) {
+        return mid;
+    } else if (strcmp(students[mid].name, target_name) < 0 ){
+        return binary(mid + 1, right, target_name);
+    } else {
+        return binary(left, mid - 1, target_name);
+    }
+}
 int binary_search(const char *target_name) {
     // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    return binary(0, n - 1, target_name);
 }
 
 int main(void) {

@@ -40,8 +40,37 @@ void processFile(const char *filename) {
     printf("=== 处理数据来自: %s ===\n", filename);
 
     switch (choice) {
-        // TODO: 在这里添加你的代码
-        // I AM NOT DONE
+    case 1: {
+        int values[20];
+        for (int i = 0; i < n; i++) {
+            if (fscanf(fin, "%d", &values[i]) != 1) {
+                fclose(fin);
+                return;
+            }
+        }
+        sort(values, n, sizeof(values[0]), compareInt);
+        for (int i = 0; i < n; i++) {
+            printf("%d%s", values[i], i + 1 == n ? "\n" : " ");
+        }
+        break;
+    }
+    case 2: {
+        float values[20];
+        for (int i = 0; i < n; i++) {
+            if (fscanf(fin, "%f", &values[i]) != 1) {
+                fclose(fin);
+                return;
+            }
+        }
+        sort(values, n, sizeof(values[0]), compareFloat);
+        for (int i = 0; i < n; i++) {
+            printf("%.2f%s", values[i], i + 1 == n ? "\n" : " ");
+        }
+        break;
+    }
+    default:
+        printf("不支持的数据类型\n");
+        break;
     }
 
     fclose(fin);
