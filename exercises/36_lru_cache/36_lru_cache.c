@@ -32,54 +32,121 @@ typedef struct {
 } LRUCache;
 
 static unsigned hash_int(int key) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    return (unsigned)key * 2654435761u;
 }
 
 static HashEntry* hash_find(LRUCache* c, int key, HashEntry*** pprev_next) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    size_t bucket = hash_int(key) % c->bucket_count;
+    HashEntry **cursor = &c->buckets[bucket];
+    while (*cursor != NULL && (*cursor)->key != key) cursor = &(*cursor)->next;
+    if (pprev_next != NULL) *pprev_next = cursor;
+    return *cursor;
 }
 
 static void list_add_to_head(LRUCache* c, LRUNode* node) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    node->prev = NULL;
+    node->next = c->head;
+    if (c->head != NULL) c->head->prev = node;
+    else c->tail = node;
+    c->head = node;
 }
 
 static void list_remove(LRUCache* c, LRUNode* node) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if (node->prev != NULL) node->prev->next = node->next;
+    else c->head = node->next;
+    if (node->next != NULL) node->next->prev = node->prev;
+    else c->tail = node->prev;
+    node->prev = node->next = NULL;
 }
 
 static void list_move_to_head(LRUCache* c, LRUNode* node) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if (node != c->head) {
+        list_remove(c, node);
+        list_add_to_head(c, node);
+    }
 }
 
 static LRUNode* list_pop_tail(LRUCache* c) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    LRUNode *node = c->tail;
+    if (node != NULL) list_remove(c, node);
+    return node;
 }
 
 /* LRU 接口实现 */
 static LRUCache* lru_create(int capacity) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if (capacity <= 0) return NULL;
+    LRUCache *c = calloc(1, sizeof(*c));
+    if (c == NULL) return NULL;
+    c->capacity = capacity;
+    c->bucket_count = (size_t)capacity * 2 + 1;
+    c->buckets = calloc(c->bucket_count, sizeof(*c->buckets));
+    if (c->buckets == NULL) {
+        free(c);
+        return NULL;
+    }
+    return c;
 }
 
 static void lru_free(LRUCache* c) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if (c == NULL) return;
+    while (c->head != NULL) {
+        LRUNode *next = c->head->next;
+        free(c->head);
+        c->head = next;
+    }
+    for (size_t i = 0; i < c->bucket_count; i++) {
+        HashEntry *entry = c->buckets[i];
+        while (entry != NULL) {
+            HashEntry *next = entry->next;
+            free(entry);
+            entry = next;
+        }
+    }
+    free(c->buckets);
+    free(c);
 }
 
 static int lru_get(LRUCache* c, int key, int* out_value) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    HashEntry *entry = hash_find(c, key, NULL);
+    if (entry == NULL) return 0;
+    list_move_to_head(c, entry->node);
+    if (out_value != NULL) *out_value = entry->node->value;
+    return 1;
 }
 
 static void lru_put(LRUCache* c, int key, int value) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    HashEntry **slot;
+    HashEntry *entry = hash_find(c, key, &slot);
+    if (entry != NULL) {
+        entry->node->value = value;
+        list_move_to_head(c, entry->node);
+        return;
+    }
+    if (c->size == c->capacity) {
+        LRUNode *evicted = list_pop_tail(c);
+        HashEntry **evicted_slot;
+        HashEntry *evicted_entry = hash_find(c, evicted->key, &evicted_slot);
+        *evicted_slot = evicted_entry->next;
+        free(evicted_entry);
+        free(evicted);
+        c->size--;
+    }
+    LRUNode *node = malloc(sizeof(*node));
+    entry = malloc(sizeof(*entry));
+    if (node == NULL || entry == NULL) {
+        free(node);
+        free(entry);
+        return;
+    }
+    node->key = key;
+    node->value = value;
+    list_add_to_head(c, node);
+    entry->key = key;
+    entry->node = node;
+    hash_find(c, key, &slot);
+    entry->next = *slot;
+    *slot = entry;
+    c->size++;
 }
 
 /* 打印当前缓存内容（从头到尾） */

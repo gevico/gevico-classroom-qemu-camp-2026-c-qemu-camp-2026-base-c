@@ -21,8 +21,7 @@ TARGET_PATH := $(BINDIR)/$(TARGET)
 
 all: $(TARGET_PATH)
 
-# TODO: 在这里添加你的代码
-# I AM NOT DONE
+# The executable is assembled by the exercise-level Makefile.
 
 clean:
 	@rm -rf $(OBJDIR)/*.o $(TARGET_PATH)

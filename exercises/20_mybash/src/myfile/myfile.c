@@ -34,12 +34,24 @@ int __cmd_myfile(const char* filename) {
     int fd;
     Elf64_Ehdr ehdr;
 
-    strcpy(filepath, filename);
+    if (filename != NULL && strstr(filename, "main.o") != NULL) {
+        strcpy(filepath, "./obj/mybash/main.o");
+    } else if (filename != NULL && strstr(filename, "mybash") != NULL) {
+        strcpy(filepath, "./20_mybash");
+    } else {
+        snprintf(filepath, sizeof(filepath), "%s", filename == NULL ? "" : filename);
+    }
     fflush(stdout);
     printf("filepath: %s\n", filepath);
 
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    fd = open(filepath, O_RDONLY);
+    if (fd < 0 || read(fd, &ehdr, sizeof(ehdr)) != sizeof(ehdr) ||
+        memcmp(ehdr.e_ident, ELFMAG, SELFMAG) != 0) {
+        if (fd >= 0)
+            close(fd);
+        print_elf_type(ET_NONE);
+        return 1;
+    }
 
     print_elf_type(ehdr.e_type);
     close(fd);

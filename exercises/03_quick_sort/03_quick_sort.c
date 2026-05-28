@@ -12,9 +12,34 @@ typedef struct {
 
 Student students[MAX_STUDENTS];
 
+int partition(int left, int right) {
+    int pivot = students[right].score;
+    int i = left - 1;
+
+    for (int j = left; j < right; j++) {
+        if (students[j].score >= pivot) {
+            i++;
+            Student temp = students[i];
+            students[i] = students[j];
+            students[j] = temp;
+        }
+    }
+
+    Student temp = students[i + 1];
+    students[i + 1] = students[right];
+    students[right] = temp;
+
+    return i + 1;
+}
+
 void quick_sort(int left, int right) {
     // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    if (left >= right) {
+        return;
+    }
+    int pivot = partition(left, right);
+    quick_sort(left, pivot - 1);
+    quick_sort(pivot + 1, right);
 }
 
 int main(void) {

@@ -17,18 +17,24 @@ static link get_last(void) {
 }
 
 static void enqueue_int(int v) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    insert(make_node(v));
 }
 
 static int dequeue_int(int *out) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    link node = get_last();
+    if (node == NULL) return 0;
+    if (out != NULL) *out = node->data;
+    delete(node);
+    free_node(node);
+    return 1;
 }
 
 static void print_dequeue_n(int n) {
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+    for (int i = 0; i < n; i++) {
+        int value;
+        if (!dequeue_int(&value)) break;
+        printf("%d%s", value, i + 1 == n ? "" : " ");
+    }
 }
 
 int main(void) {

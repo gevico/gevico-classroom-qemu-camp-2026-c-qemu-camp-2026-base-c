@@ -15,13 +15,7 @@ unsigned long hash_function(const char *str) {
 
 // 创建哈希表
 HashTable *create_hash_table() {
-  HashTable *table = malloc(sizeof(HashTable));
-  if (!table)
-    return NULL;
-  for (int i = 0; i < HASH_TABLE_SIZE; i++) {
-    table->buckets[i] = NULL;
-  }
-  return table;
+  return calloc(1, sizeof(HashTable));
 }
 
 // 释放单个节点
@@ -56,8 +50,32 @@ int hash_table_insert(HashTable *table, const char *key, const char *value) {
   unsigned long hash = hash_function(key) % HASH_TABLE_SIZE;
   HashNode *node = table->buckets[hash];
 
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+  while (node != NULL) {
+    if (strcmp(node->key, key) == 0) {
+      char *new_value = malloc(strlen(value) + 1);
+      if (new_value == NULL)
+        return 0;
+      strcpy(new_value, value);
+      free(node->value);
+      node->value = new_value;
+      return 1;
+    }
+    node = node->next;
+  }
+
+  node = malloc(sizeof(*node));
+  if (node == NULL)
+    return 0;
+  node->key = malloc(strlen(key) + 1);
+  node->value = malloc(strlen(value) + 1);
+  if (node->key == NULL || node->value == NULL) {
+    free_node(node);
+    return 0;
+  }
+  strcpy(node->key, key);
+  strcpy(node->value, value);
+  node->next = table->buckets[hash];
+  table->buckets[hash] = node;
 
   return 1;
 }
@@ -70,8 +88,11 @@ const char *hash_table_lookup(HashTable *table, const char *key) {
   unsigned long hash = hash_function(key) % HASH_TABLE_SIZE;
   HashNode *node = table->buckets[hash];
 
-    // TODO: 在这里添加你的代码
-    // I AM NOT DONE
+  while (node != NULL) {
+    if (strcmp(node->key, key) == 0)
+      return node->value;
+    node = node->next;
+  }
 
   return NULL; // 未找到
 }
