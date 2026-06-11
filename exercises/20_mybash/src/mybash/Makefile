@@ -1,28 +1,36 @@
 # src/mybash/Makefile
 
 CC = gcc
-CFLAGS = -Wall -I../../include
+CFLAGS = -Wall -I../../include -std=c11 -D_POSIX_C_SOURCE=200809L
 
-# 可执行文件名
+REPO_ROOT ?= ../..
+BINDIR := $(REPO_ROOT)/bin
+OBJDIR := $(REPO_ROOT)/obj/mybash
+
 TARGET := mybash
-# 最终输出到 BINDIR（比如 ./bin/）
-BINDIR ?= ./bin
-# 中间文件目录（比如 ./obj/src/mybash/）
-OBJDIR ?= ./obj
-LINKLIBS ?= -L../../obj/mysed -L../../obj/mywc -L../../obj/mytrans -L../../obj/myfile
-
-# 源文件
-SRCS := main.c
-OBJS := $(SRCS:.c=.o)
-OBJS := $(patsubst %.o,$(OBJDIR)/%.o,$(OBJS))
-
-# 最终二进制路径
 TARGET_PATH := $(BINDIR)/$(TARGET)
+
+SRCS := main.c
+OBJS := $(addprefix $(OBJDIR)/,$(SRCS:.c=.o))
+
+LINKDIRS := -L$(REPO_ROOT)/obj/myfile -L$(REPO_ROOT)/obj/mysed -L$(REPO_ROOT)/obj/mywc -L$(REPO_ROOT)/obj/mytrans
+LDLIBS := -lmyfile -lmysed -lmywc -lmytrans
 
 all: $(TARGET_PATH)
 
-# TODO: 在这里添加你的代码
-# I AM NOT DONE
+$(BINDIR) $(OBJDIR):
+	mkdir -p $@
+
+$(OBJDIR)/%.o: %.c | $(OBJDIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(TARGET_PATH): $(OBJS) | $(BINDIR)
+	$(CC) -o $@ $(OBJS) $(LINKDIRS) $(LDLIBS)
+	cp -f $@ $(REPO_ROOT)/20_mybash
+	chmod +x $(REPO_ROOT)/20_mybash
 
 clean:
-	@rm -rf $(OBJDIR)/*.o $(TARGET_PATH)
+	rm -rf $(OBJDIR) $(TARGET_PATH)
+	rm -f $(REPO_ROOT)/20_mybash
+
+.PHONY: all clean
